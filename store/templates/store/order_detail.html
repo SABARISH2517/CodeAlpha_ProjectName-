@@ -1,0 +1,83 @@
+{% extends 'store/base.html' %}
+{% block title %}Order #{{ order.id }} — ShopAlpha{% endblock %}
+{% block content %}
+<style>
+  h1 { font-family: 'Syne',sans-serif; font-size: 2rem; margin-bottom: 0.5rem; }
+  .order-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 2rem; margin-bottom: 1.5rem; }
+  .order-card h2 { font-family: 'Syne',sans-serif; font-size: 1.1rem; margin-bottom: 1.2rem; color: var(--muted); }
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 0.3rem 0.9rem; border-radius: 20px; font-size: 0.85rem; font-weight: 600;
+  }
+  .status-pending { background: rgba(251,191,36,0.1); color: var(--warning); border: 1px solid var(--warning); }
+  .status-confirmed { background: rgba(108,99,255,0.1); color: var(--accent); border: 1px solid var(--accent); }
+  .status-shipped { background: rgba(74,222,128,0.1); color: var(--success); border: 1px solid var(--success); }
+  .status-delivered { background: rgba(74,222,128,0.2); color: var(--success); border: 1px solid var(--success); }
+  .status-cancelled { background: rgba(255,107,107,0.1); color: var(--accent2); border: 1px solid var(--accent2); }
+  .meta-row { display: flex; gap: 3rem; margin: 1rem 0; }
+  .meta-item .label { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.2rem; }
+  .meta-item .value { font-weight: 600; }
+  .item-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.8rem 0; border-bottom: 1px solid var(--border);
+  }
+  .item-row:last-child { border-bottom: none; }
+  .item-left { display: flex; align-items: center; gap: 1rem; }
+  .thumb { width: 48px; height: 48px; background: var(--surface2); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; overflow: hidden; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .success-banner { background: rgba(74,222,128,0.08); border: 1px solid var(--success); border-radius: 12px; padding: 1.5rem 2rem; margin-bottom: 2rem; display: flex; align-items: center; gap: 1rem; }
+  .success-banner .icon { font-size: 2rem; }
+  .success-banner h2 { font-family: 'Syne',sans-serif; margin-bottom: 0.2rem; }
+  .success-banner p { color: var(--muted); font-size: 0.9rem; }
+</style>
+
+<div class="success-banner">
+  <div class="icon">🎉</div>
+  <div>
+    <h2>Order Placed Successfully!</h2>
+    <p>Thank you for your order. We'll process it shortly.</p>
+  </div>
+</div>
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;">
+  <div>
+    <h1>Order #{{ order.id }}</h1>
+    <p style="color:var(--muted);font-size:0.9rem;">Placed on {{ order.created_at|date:"F d, Y \a\t g:i A" }}</p>
+  </div>
+  <span class="status-badge status-{{ order.status }}">● {{ order.get_status_display }}</span>
+</div>
+
+<div class="order-card">
+  <h2>Items Ordered</h2>
+  {% for item in order.items.all %}
+  <div class="item-row">
+    <div class="item-left">
+      <div class="thumb">
+        {% if item.product.image %}<img src="{{ item.product.image.url }}" alt="">{% else %}🛍️{% endif %}
+      </div>
+      <div>
+        <div style="font-weight:600">{{ item.product.name }}</div>
+        <div style="font-size:0.8rem;color:var(--muted)">{{ item.product.category.name }}</div>
+      </div>
+    </div>
+    <div style="text-align:right">
+      <div>${{ item.price }} × {{ item.quantity }}</div>
+      <div style="font-weight:700;color:var(--accent)">${{ item.subtotal }}</div>
+    </div>
+  </div>
+  {% endfor %}
+  <div style="display:flex;justify-content:flex-end;padding-top:1rem;font-size:1.1rem;font-weight:700;">
+    Total: <span style="color:var(--accent);margin-left:1rem">${{ order.total_price }}</span>
+  </div>
+</div>
+
+<div class="order-card">
+  <h2>Shipping Details</h2>
+  <p style="white-space:pre-line">{{ order.shipping_address }}</p>
+</div>
+
+<div style="display:flex;gap:1rem;margin-top:1rem;">
+  <a href="/orders/" class="btn btn-outline">← My Orders</a>
+  <a href="/" class="btn btn-primary">Continue Shopping</a>
+</div>
+{% endblock %}

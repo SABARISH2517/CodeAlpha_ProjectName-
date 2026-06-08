@@ -1,0 +1,53 @@
+{% extends 'store/base.html' %}
+{% block title %}My Orders — ShopAlpha{% endblock %}
+{% block extra_css %}
+<style>
+  h1 { font-family: 'Syne',sans-serif; font-size: 2rem; margin-bottom: 2rem; }
+  .order-row {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 1.5rem; margin-bottom: 1rem; display: flex; align-items: center;
+    justify-content: space-between; gap: 1.5rem; text-decoration: none; color: var(--text);
+    transition: all 0.2s;
+  }
+  .order-row:hover { border-color: var(--accent); transform: translateX(4px); }
+  .order-num { font-family: 'Syne',sans-serif; font-size: 1.1rem; font-weight: 700; }
+  .order-date { font-size: 0.85rem; color: var(--muted); margin-top: 0.2rem; }
+  .order-items-preview { font-size: 0.85rem; color: var(--muted); margin-top: 0.3rem; }
+  .status-badge { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.3rem 0.9rem; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+  .status-pending { background: rgba(251,191,36,0.1); color: #fbbf24; border: 1px solid #fbbf24; }
+  .status-confirmed { background: rgba(108,99,255,0.1); color: var(--accent); border: 1px solid var(--accent); }
+  .status-shipped { background: rgba(74,222,128,0.1); color: var(--success); border: 1px solid var(--success); }
+  .status-delivered { background: rgba(74,222,128,0.2); color: var(--success); border: 1px solid var(--success); }
+  .status-cancelled { background: rgba(255,107,107,0.1); color: var(--accent2); border: 1px solid var(--accent2); }
+  .order-total { font-size: 1.1rem; font-weight: 700; color: var(--accent); white-space: nowrap; }
+  .empty { text-align: center; padding: 4rem; }
+  .empty .icon { font-size: 3rem; margin-bottom: 1rem; }
+  .empty h2 { font-family: 'Syne',sans-serif; margin-bottom: 0.5rem; }
+  .empty p { color: var(--muted); }
+</style>
+{% endblock %}
+{% block content %}
+<h1>My Orders</h1>
+{% if orders %}
+{% for order in orders %}
+<a href="/orders/{{ order.id }}/" class="order-row">
+  <div>
+    <div class="order-num">Order #{{ order.id }}</div>
+    <div class="order-date">{{ order.created_at|date:"F d, Y" }}</div>
+    <div class="order-items-preview">{{ order.items.count }} item{{ order.items.count|pluralize }}</div>
+  </div>
+  <div style="text-align:center">
+    <span class="status-badge status-{{ order.status }}">● {{ order.get_status_display }}</span>
+  </div>
+  <div class="order-total">${{ order.total_price }}</div>
+</a>
+{% endfor %}
+{% else %}
+<div class="empty">
+  <div class="icon">📦</div>
+  <h2>No orders yet</h2>
+  <p>Start shopping to see your orders here.</p>
+  <a href="/" class="btn btn-primary" style="margin-top:1.5rem">Shop Now →</a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,102 @@
+{% extends 'store/base.html' %}
+{% block title %}Checkout — ShopAlpha{% endblock %}
+
+{% block extra_css %}
+<style>
+  h1 { font-family: 'Syne',sans-serif; font-size: 2rem; margin-bottom: 2rem; }
+  .checkout-layout { display: grid; grid-template-columns: 1fr 360px; gap: 2rem; }
+  .checkout-form { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 2rem; }
+  .checkout-form h2 { font-family: 'Syne',sans-serif; font-size: 1.2rem; margin-bottom: 1.5rem; padding-bottom: 0.8rem; border-bottom: 1px solid var(--border); }
+  .payment-option { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 0.8rem; cursor: pointer; }
+  .payment-option input { accent-color: var(--accent); width: 16px; height: 16px; cursor: pointer; }
+  .payment-option label { cursor: pointer; font-size: 0.95rem; }
+  .payment-option .badge { background: var(--surface2); border: 1px solid var(--border); padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.75rem; color: var(--muted); }
+
+  .order-summary { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; height: fit-content; }
+  .order-summary h2 { font-family: 'Syne',sans-serif; font-size: 1.2rem; margin-bottom: 1.2rem; }
+  .order-item { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 1rem; }
+  .order-thumb {
+    width: 48px; height: 48px; border-radius: 8px; background: var(--surface2);
+    display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+    flex-shrink: 0; overflow: hidden;
+  }
+  .order-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .order-item-info { flex: 1; }
+  .order-item-name { font-size: 0.9rem; font-weight: 500; }
+  .order-item-qty { font-size: 0.8rem; color: var(--muted); }
+  .order-item-price { font-size: 0.95rem; font-weight: 600; color: var(--accent); }
+  .order-divider { height: 1px; background: var(--border); margin: 1rem 0; }
+  .order-total-row { display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--muted); margin-bottom: 0.5rem; }
+  .order-grand-total { display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: 700; color: var(--text); }
+  .order-grand-total .amt { color: var(--accent); }
+</style>
+{% endblock %}
+
+{% block content %}
+<h1>Checkout</h1>
+
+<form method="POST">
+{% csrf_token %}
+<div class="checkout-layout">
+  <!-- Left: Form -->
+  <div>
+    <div class="checkout-form">
+      <h2>📦 Shipping Information</h2>
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" class="form-control" value="{{ user.get_full_name|default:user.username }}" readonly>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" class="form-control" value="{{ user.email }}" readonly>
+      </div>
+      <div class="form-group">
+        <label for="id_shipping_address">Shipping Address *</label>
+        <textarea class="form-control" name="shipping_address" id="id_shipping_address" rows="3" placeholder="Enter your full shipping address..." required>{{ form.shipping_address.value|default:'' }}</textarea>
+        {% if form.shipping_address.errors %}
+          <ul class="errorlist">{% for e in form.shipping_address.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="checkout-form" style="margin-top:1.5rem;">
+      <h2>💳 Payment Method</h2>
+      <div class="payment-option">
+        <input type="radio" name="payment_method" id="cod" value="cod" checked>
+        <label for="cod">Cash on Delivery <span class="badge">Safe & Easy</span></label>
+      </div>
+      <div class="payment-option">
+        <input type="radio" name="payment_method" id="card" value="card">
+        <label for="card">Credit/Debit Card <span class="badge">Demo Mode</span></label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Summary -->
+  <div class="order-summary">
+    <h2>Order Summary</h2>
+    {% for item in cart_items %}
+    <div class="order-item">
+      <div class="order-thumb">
+        {% if item.product.image %}<img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">{% else %}🛍️{% endif %}
+      </div>
+      <div class="order-item-info">
+        <div class="order-item-name">{{ item.product.name }}</div>
+        <div class="order-item-qty">Qty: {{ item.quantity }}</div>
+      </div>
+      <div class="order-item-price">${{ item.subtotal }}</div>
+    </div>
+    {% endfor %}
+    <div class="order-divider"></div>
+    <div class="order-total-row"><span>Subtotal</span><span>${{ total }}</span></div>
+    <div class="order-total-row"><span>Shipping</span><span style="color:var(--success)">Free</span></div>
+    <div class="order-divider"></div>
+    <div class="order-grand-total"><span>Total</span><span class="amt">${{ total }}</span></div>
+    <button type="submit" class="btn btn-primary" style="width:100%;margin-top:1.5rem;padding:1rem;font-size:1rem;">
+      ✅ Place Order
+    </button>
+    <a href="/cart/" style="display:block;text-align:center;margin-top:0.8rem;font-size:0.85rem;color:var(--muted);">← Back to Cart</a>
+  </div>
+</div>
+</form>
+{% endblock %}

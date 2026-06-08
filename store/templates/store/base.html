@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}ShopAlpha{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #13131a;
+      --surface2: #1c1c27;
+      --accent: #6c63ff;
+      --accent2: #ff6b6b;
+      --text: #e8e8f0;
+      --muted: #8888aa;
+      --border: #2a2a3a;
+      --success: #4ade80;
+      --warning: #fbbf24;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* NAV */
+    nav {
+      background: rgba(10,10,15,0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 100;
+      padding: 0 2rem;
+    }
+    .nav-inner {
+      max-width: 1280px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px; gap: 2rem;
+    }
+    .nav-logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800; font-size: 1.4rem;
+      color: var(--text); text-decoration: none;
+      display: flex; align-items: center; gap: 0.4rem;
+    }
+    .nav-logo span { color: var(--accent); }
+    .nav-search {
+      flex: 1; max-width: 400px;
+      display: flex;
+    }
+    .nav-search input {
+      flex: 1; padding: 0.5rem 1rem;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px 0 0 8px; color: var(--text); font-size: 0.9rem;
+      outline: none;
+    }
+    .nav-search input:focus { border-color: var(--accent); }
+    .nav-search button {
+      padding: 0.5rem 1rem; background: var(--accent);
+      border: none; border-radius: 0 8px 8px 0; color: white;
+      cursor: pointer; font-size: 0.9rem;
+    }
+    .nav-links { display: flex; align-items: center; gap: 1.2rem; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none; font-size: 0.9rem;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .cart-btn {
+      background: var(--accent); color: white !important;
+      padding: 0.4rem 1rem; border-radius: 8px;
+      font-weight: 500; position: relative;
+    }
+    .cart-badge {
+      position: absolute; top: -6px; right: -6px;
+      background: var(--accent2); color: white;
+      border-radius: 50%; width: 18px; height: 18px;
+      font-size: 0.7rem; display: flex; align-items: center; justify-content: center;
+    }
+
+    /* MESSAGES */
+    .messages { max-width: 1280px; margin: 1rem auto; padding: 0 2rem; }
+    .alert {
+      padding: 0.8rem 1.2rem; border-radius: 8px; margin-bottom: 0.5rem;
+      font-size: 0.9rem;
+    }
+    .alert-success { background: rgba(74,222,128,0.1); border: 1px solid var(--success); color: var(--success); }
+    .alert-warning { background: rgba(251,191,36,0.1); border: 1px solid var(--warning); color: var(--warning); }
+    .alert-info { background: rgba(108,99,255,0.1); border: 1px solid var(--accent); color: var(--accent); }
+    .alert-error { background: rgba(255,107,107,0.1); border: 1px solid var(--accent2); color: var(--accent2); }
+
+    /* MAIN */
+    main { max-width: 1280px; margin: 0 auto; padding: 2rem; }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+      padding: 0.6rem 1.4rem; border-radius: 8px; font-size: 0.9rem;
+      font-family: 'DM Sans', sans-serif; font-weight: 500;
+      cursor: pointer; text-decoration: none; border: none; transition: all 0.2s;
+    }
+    .btn-primary { background: var(--accent); color: white; }
+    .btn-primary:hover { background: #5a52e0; transform: translateY(-1px); }
+    .btn-outline { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+    .btn-outline:hover { background: var(--accent); color: white; }
+    .btn-danger { background: var(--accent2); color: white; }
+    .btn-danger:hover { background: #e55a5a; }
+    .btn-sm { padding: 0.4rem 0.9rem; font-size: 0.8rem; }
+
+    /* FORM INPUTS */
+    .form-group { margin-bottom: 1.2rem; }
+    .form-group label { display: block; margin-bottom: 0.4rem; color: var(--muted); font-size: 0.85rem; }
+    .form-control {
+      width: 100%; padding: 0.7rem 1rem;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px; color: var(--text); font-size: 0.9rem;
+      font-family: 'DM Sans', sans-serif; outline: none; transition: border-color 0.2s;
+    }
+    .form-control:focus { border-color: var(--accent); }
+    .errorlist { list-style: none; color: var(--accent2); font-size: 0.8rem; margin-top: 0.3rem; }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--border); margin-top: 4rem;
+      padding: 2rem; text-align: center; color: var(--muted); font-size: 0.85rem;
+    }
+    footer strong { color: var(--accent); }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+<nav>
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">Shop<span>Alpha</span></a>
+    <form class="nav-search" method="GET" action="/">
+      <input type="text" name="search" placeholder="Search products..." value="{{ search_query|default:'' }}">
+      <button type="submit">🔍</button>
+    </form>
+    <div class="nav-links">
+      {% if user.is_authenticated %}
+        <a href="/orders/">My Orders</a>
+        <a href="/profile/">{{ user.username }}</a>
+        <form method="POST" action="/logout/" style="display:inline">
+          {% csrf_token %}
+          <button type="submit" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:0.9rem;">Logout</button>
+        </form>
+      {% else %}
+        <a href="/login/">Login</a>
+        <a href="/register/">Register</a>
+      {% endif %}
+      <a href="/cart/" class="btn btn-primary cart-btn" style="position:relative;padding:0.4rem 1rem;">
+        🛒 Cart
+        {% if cart_count > 0 %}
+          <span class="cart-badge">{{ cart_count }}</span>
+        {% endif %}
+      </a>
+    </div>
+  </div>
+</nav>
+
+{% if messages %}
+<div class="messages">
+  {% for msg in messages %}
+    <div class="alert alert-{{ msg.tags }}">{{ msg }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<main>{% block content %}{% endblock %}</main>
+
+<footer>
+  <p>Built with ❤️ for <strong>CodeAlpha Internship</strong> · ShopAlpha E-commerce</p>
+</footer>
+</body>
+</html>

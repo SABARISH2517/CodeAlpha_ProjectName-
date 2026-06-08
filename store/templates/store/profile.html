@@ -1,0 +1,48 @@
+{% extends 'store/base.html' %}
+{% block title %}Profile — ShopAlpha{% endblock %}
+{% block extra_css %}
+<style>
+  h1 { font-family: 'Syne',sans-serif; font-size: 2rem; margin-bottom: 2rem; }
+  .profile-layout { display: grid; grid-template-columns: 240px 1fr; gap: 2rem; }
+  .profile-sidebar { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 2rem; text-align: center; height: fit-content; }
+  .avatar { width: 80px; height: 80px; background: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Syne',sans-serif; font-size: 2rem; font-weight: 800; margin: 0 auto 1rem; color: white; }
+  .profile-name { font-family: 'Syne',sans-serif; font-weight: 700; font-size: 1.1rem; }
+  .profile-email { font-size: 0.85rem; color: var(--muted); margin-top: 0.2rem; }
+  .sidebar-links { margin-top: 1.5rem; }
+  .sidebar-links a { display: block; padding: 0.6rem 0; color: var(--muted); text-decoration: none; font-size: 0.9rem; transition: color 0.2s; border-bottom: 1px solid var(--border); }
+  .sidebar-links a:last-child { border-bottom: none; }
+  .sidebar-links a:hover { color: var(--accent); }
+  .profile-form { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 2rem; }
+  .profile-form h2 { font-family: 'Syne',sans-serif; font-size: 1.2rem; margin-bottom: 1.5rem; padding-bottom: 0.8rem; border-bottom: 1px solid var(--border); }
+</style>
+{% endblock %}
+{% block content %}
+<h1>My Profile</h1>
+<div class="profile-layout">
+  <div class="profile-sidebar">
+    <div class="avatar">{{ user.username.0|upper }}</div>
+    <div class="profile-name">{{ user.get_full_name|default:user.username }}</div>
+    <div class="profile-email">{{ user.email }}</div>
+    <div class="sidebar-links">
+      <a href="/profile/">⚙️ Profile Settings</a>
+      <a href="/orders/">📦 My Orders</a>
+      <a href="/">🛍️ Shop</a>
+    </div>
+  </div>
+  <div class="profile-form">
+    <h2>Update Profile</h2>
+    <form method="POST">
+      {% csrf_token %}
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input type="text" name="phone" class="form-control" value="{{ form.phone.value|default:'' }}" placeholder="+91 98765 43210">
+      </div>
+      <div class="form-group">
+        <label>Default Shipping Address</label>
+        <textarea name="address" class="form-control" rows="4" placeholder="Your default shipping address...">{{ form.address.value|default:'' }}</textarea>
+      </div>
+      <button type="submit" class="btn btn-primary">Save Changes</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

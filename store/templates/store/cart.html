@@ -1,0 +1,143 @@
+{% extends 'store/base.html' %}
+{% block title %}Shopping Cart — ShopAlpha{% endblock %}
+
+{% block extra_css %}
+<style>
+  h1 { font-family: 'Syne',sans-serif; font-size: 2rem; margin-bottom: 2rem; }
+  .cart-layout { display: grid; grid-template-columns: 1fr 320px; gap: 2rem; }
+  .cart-table { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .cart-table-header {
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto;
+    gap: 1rem; padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .cart-item {
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto;
+    gap: 1rem; padding: 1.2rem 1.5rem; align-items: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .cart-item:last-child { border-bottom: none; }
+  .item-info { display: flex; align-items: center; gap: 1rem; }
+  .item-thumb {
+    width: 60px; height: 60px; border-radius: 8px; background: var(--surface2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; overflow: hidden; flex-shrink: 0;
+  }
+  .item-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .item-name { font-weight: 600; font-size: 0.95rem; text-decoration: none; color: var(--text); }
+  .item-name:hover { color: var(--accent); }
+  .item-cat { font-size: 0.75rem; color: var(--muted); }
+
+  .qty-form { display: flex; align-items: center; gap: 0.5rem; }
+  .qty-form input {
+    width: 52px; padding: 0.4rem; text-align: center;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 6px; color: var(--text); font-size: 0.9rem; outline: none;
+  }
+  .qty-form button { background: var(--accent); border: none; color: white; border-radius: 6px; padding: 0.4rem 0.7rem; cursor: pointer; font-size: 0.8rem; }
+
+  .item-price { font-weight: 600; }
+  .item-subtotal { font-weight: 700; color: var(--accent); }
+  .remove-btn { background: none; border: 1px solid var(--border); color: var(--accent2); border-radius: 6px; padding: 0.3rem 0.6rem; cursor: pointer; font-size: 0.8rem; transition: all 0.2s; }
+  .remove-btn:hover { background: var(--accent2); color: white; }
+
+  .cart-summary {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 1.5rem; height: fit-content;
+  }
+  .cart-summary h3 { font-family: 'Syne',sans-serif; font-size: 1.2rem; margin-bottom: 1.2rem; }
+  .summary-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem; font-size: 0.9rem; color: var(--muted); }
+  .summary-total { display: flex; justify-content: space-between; align-items: center; font-size: 1.2rem; font-weight: 700; padding-top: 0.8rem; border-top: 1px solid var(--border); margin-top: 0.8rem; }
+  .summary-total .price { color: var(--accent); }
+
+  .empty-cart { text-align: center; padding: 4rem 2rem; }
+  .empty-cart .icon { font-size: 4rem; margin-bottom: 1rem; }
+  .empty-cart h2 { font-family: 'Syne',sans-serif; margin-bottom: 0.5rem; }
+  .empty-cart p { color: var(--muted); margin-bottom: 2rem; }
+
+  @media (max-width: 900px) {
+    .cart-layout { grid-template-columns: 1fr; }
+    .cart-table-header, .cart-item { grid-template-columns: 2fr 1fr auto; }
+    .cart-table-header span:nth-child(2),
+    .cart-table-header span:nth-child(4),
+    .cart-item .item-price,
+    .cart-item .item-subtotal:not(:last-child) { display: none; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<h1>🛒 Shopping Cart</h1>
+
+{% if cart_items %}
+<div class="cart-layout">
+  <!-- Items -->
+  <div>
+    <div class="cart-table">
+      <div class="cart-table-header">
+        <span>Product</span>
+        <span>Price</span>
+        <span>Quantity</span>
+        <span>Subtotal</span>
+        <span></span>
+      </div>
+      {% for item in cart_items %}
+      <div class="cart-item">
+        <div class="item-info">
+          <div class="item-thumb">
+            {% if item.product.image %}<img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">{% else %}🛍️{% endif %}
+          </div>
+          <div>
+            <a href="/product/{{ item.product.slug }}/" class="item-name">{{ item.product.name }}</a>
+            <div class="item-cat">{{ item.product.category.name }}</div>
+          </div>
+        </div>
+        <div class="item-price">${{ item.product.price }}</div>
+        <form class="qty-form" method="POST" action="/cart/update/{{ item.product.id }}/">
+          {% csrf_token %}
+          <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.product.stock }}">
+          <button type="submit">↻</button>
+        </form>
+        <div class="item-subtotal">${{ item.subtotal }}</div>
+        <form method="POST" action="/cart/remove/{{ item.product.id }}/">
+          {% csrf_token %}
+          <button type="submit" class="remove-btn">✕</button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+    <div style="margin-top:1rem;">
+      <a href="/" class="btn btn-outline">← Continue Shopping</a>
+    </div>
+  </div>
+
+  <!-- Summary -->
+  <div class="cart-summary">
+    <h3>Order Summary</h3>
+    <div class="summary-row"><span>Subtotal</span><span>${{ total }}</span></div>
+    <div class="summary-row"><span>Shipping</span><span style="color:var(--success)">Free</span></div>
+    <div class="summary-total">
+      <span>Total</span>
+      <span class="price">${{ total }}</span>
+    </div>
+    <a href="/checkout/" class="btn btn-primary" style="width:100%;margin-top:1.2rem;padding:0.9rem;font-size:1rem;text-align:center;display:block;">
+      Proceed to Checkout →
+    </a>
+    {% if not user.is_authenticated %}
+      <p style="text-align:center;font-size:0.8rem;color:var(--muted);margin-top:0.7rem;">
+        <a href="/login/?next=/checkout/" style="color:var(--accent)">Login</a> to complete your order
+      </p>
+    {% endif %}
+  </div>
+</div>
+
+{% else %}
+<div class="empty-cart">
+  <div class="icon">🛒</div>
+  <h2>Your cart is empty</h2>
+  <p>Looks like you haven't added anything yet.</p>
+  <a href="/" class="btn btn-primary" style="padding:0.8rem 2rem">Start Shopping →</a>
+</div>
+{% endif %}
+{% endblock %}

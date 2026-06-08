@@ -1,0 +1,184 @@
+{% extends 'store/base.html' %}
+{% block title %}{{ product.name }} — ShopAlpha{% endblock %}
+
+{% block extra_css %}
+<style>
+  .breadcrumb { color: var(--muted); font-size: 0.85rem; margin-bottom: 2rem; }
+  .breadcrumb a { color: var(--accent); text-decoration: none; }
+  .breadcrumb a:hover { text-decoration: underline; }
+
+  .product-layout {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin-bottom: 4rem;
+  }
+  .product-gallery {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; aspect-ratio: 1;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 6rem; overflow: hidden;
+  }
+  .product-gallery img { width: 100%; height: 100%; object-fit: cover; }
+
+  .product-details h1 {
+    font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800;
+    margin-bottom: 0.5rem;
+  }
+  .product-details .category {
+    color: var(--accent); font-size: 0.85rem; text-transform: uppercase;
+    letter-spacing: 0.08em; margin-bottom: 1rem;
+  }
+  .price-tag {
+    font-size: 2.5rem; font-weight: 700; color: var(--accent);
+    font-family: 'Syne', sans-serif; margin: 1.5rem 0;
+  }
+  .divider { height: 1px; background: var(--border); margin: 1.5rem 0; }
+  .description { color: var(--muted); line-height: 1.7; margin-bottom: 1.5rem; }
+
+  .qty-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+  .qty-input {
+    display: flex; align-items: center; gap: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+  }
+  .qty-input button {
+    background: var(--surface2); border: none; color: var(--text);
+    width: 36px; height: 36px; cursor: pointer; font-size: 1.1rem;
+    transition: background 0.2s;
+  }
+  .qty-input button:hover { background: var(--accent); }
+  .qty-input input {
+    width: 50px; text-align: center; background: var(--surface);
+    border: none; border-left: 1px solid var(--border); border-right: 1px solid var(--border);
+    color: var(--text); font-size: 0.95rem; height: 36px; outline: none;
+  }
+
+  .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.5rem; }
+  .meta-item { background: var(--surface2); border-radius: 8px; padding: 0.8rem 1rem; }
+  .meta-item .label { font-size: 0.75rem; color: var(--muted); margin-bottom: 0.2rem; }
+  .meta-item .value { font-weight: 600; font-size: 0.9rem; }
+
+  .related-section h2 { font-family: 'Syne',sans-serif; font-size: 1.5rem; margin-bottom: 1.5rem; }
+  .related-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; }
+  .related-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    overflow: hidden; text-decoration: none; color: var(--text); transition: all 0.2s;
+  }
+  .related-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .related-card .thumb {
+    aspect-ratio: 1; background: var(--surface2);
+    display: flex; align-items: center; justify-content: center; font-size: 2rem;
+    overflow: hidden;
+  }
+  .related-card .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .related-card .info { padding: 0.8rem; }
+  .related-card .info .name { font-weight: 600; font-size: 0.9rem; margin-bottom: 0.3rem; }
+  .related-card .info .price { color: var(--accent); font-size: 0.95rem; }
+
+  @media (max-width: 768px) {
+    .product-layout { grid-template-columns: 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+  <a href="/">Home</a> &rsaquo;
+  <a href="/?category={{ product.category.slug }}">{{ product.category.name }}</a> &rsaquo;
+  {{ product.name }}
+</div>
+
+<div class="product-layout">
+  <!-- Image -->
+  <div class="product-gallery">
+    {% if product.image %}
+      <img src="{{ product.image.url }}" alt="{{ product.name }}">
+    {% else %}
+      🛍️
+    {% endif %}
+  </div>
+
+  <!-- Details -->
+  <div class="product-details">
+    <div class="category">{{ product.category.name }}</div>
+    <h1>{{ product.name }}</h1>
+
+    {% if product.is_in_stock %}
+      <span style="color:var(--success);font-size:0.9rem;">✓ In Stock — {{ product.stock }} available</span>
+    {% else %}
+      <span style="color:var(--accent2);font-size:0.9rem;">✗ Out of Stock</span>
+    {% endif %}
+
+    <div class="price-tag">${{ product.price }}</div>
+    <div class="divider"></div>
+
+    <p class="description">{{ product.description }}</p>
+
+    {% if product.is_in_stock %}
+    <form method="POST" action="/cart/add/{{ product.id }}/">
+      {% csrf_token %}
+      <div class="qty-row">
+        <span style="color:var(--muted);font-size:0.9rem;">Quantity:</span>
+        <div class="qty-input">
+          <button type="button" onclick="changeQty(-1)">−</button>
+          <input type="number" name="quantity" id="qty" value="1" min="1" max="{{ product.stock }}">
+          <button type="button" onclick="changeQty(1)">+</button>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;padding:0.9rem;font-size:1rem;margin-bottom:0.7rem;">
+        🛒 Add to Cart
+      </button>
+    </form>
+    <a href="/cart/" class="btn btn-outline" style="width:100%;padding:0.9rem;font-size:1rem;text-align:center;display:block;">View Cart</a>
+    {% else %}
+      <button class="btn btn-outline" disabled style="width:100%;padding:0.9rem;opacity:0.5">Out of Stock</button>
+    {% endif %}
+
+    <div class="meta-grid">
+      <div class="meta-item">
+        <div class="label">Category</div>
+        <div class="value">{{ product.category.name }}</div>
+      </div>
+      <div class="meta-item">
+        <div class="label">Stock</div>
+        <div class="value">{{ product.stock }} units</div>
+      </div>
+      <div class="meta-item">
+        <div class="label">Added</div>
+        <div class="value">{{ product.created_at|date:"M d, Y" }}</div>
+      </div>
+      <div class="meta-item">
+        <div class="label">Status</div>
+        <div class="value">{% if product.is_in_stock %}Available{% else %}Unavailable{% endif %}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Related -->
+{% if related %}
+<div class="related-section">
+  <h2>Related Products</h2>
+  <div class="related-grid">
+    {% for p in related %}
+    <a href="/product/{{ p.slug }}/" class="related-card">
+      <div class="thumb">
+        {% if p.image %}<img src="{{ p.image.url }}" alt="{{ p.name }}">{% else %}🛍️{% endif %}
+      </div>
+      <div class="info">
+        <div class="name">{{ p.name }}</div>
+        <div class="price">${{ p.price }}</div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<script>
+  function changeQty(delta) {
+    const input = document.getElementById('qty');
+    const max = parseInt(input.max);
+    let val = parseInt(input.value) + delta;
+    if (val < 1) val = 1;
+    if (val > max) val = max;
+    input.value = val;
+  }
+</script>
+{% endblock %}
