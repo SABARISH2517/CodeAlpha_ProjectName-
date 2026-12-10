@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}My Orders | ShopAlpha{% endblock %}
+{% block content %}<h1>My orders</h1>
+{% for order in orders %}<article class="order-card"><div class="order-top"><h2>Order #{{ order.id }}</h2><span class="status">{{ order.status }}</span></div><p class="muted">{{ order.created_at|date:"d M Y, H:i" }}</p>
+{% for item in order.items.all %}<p>{{ item.product.name }} × {{ item.quantity }} — ₹{{ item.subtotal }}</p>{% endfor %}<h3>Total: ₹{{ order.total_amount }}</h3><p class="muted">Deliver to: {{ order.address }}</p></article>
+{% empty %}<p>You haven't placed any orders yet.</p><a class="btn" href="{% url 'home' %}">Start shopping</a>{% endfor %}{% endblock %}
